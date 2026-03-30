@@ -1,0 +1,27 @@
+{% comment %}
+  score.html — Score / Results screen
+  Included by index.html
+  Displays the final score percentage and a per-question breakdown.
+  Populated by showScore() in main.js.
+{% endcomment %}
+
+<div id="screen-score" class="screen" style="text-align:center;">
+
+  <!-- ── SCORE PERCENTAGE ── -->
+  <div class="score-big" id="score-pct">0%</div>
+  <div class="score-label">// quiz complete</div>
+
+  <!-- ── PER-QUESTION BREAKDOWN ── -->
+  <div class="score-card">
+    <div id="score-details">
+      <!-- Rows injected by showScore() in main.js -->
+    </div>
+  </div>
+
+  <!-- ── ACTIONS ── -->
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <button class="btn btn-primary"   onclick="showScreen('quiz-setup')">Try Again</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu')">Main Menu</button>
+  </div>
+
+</div>

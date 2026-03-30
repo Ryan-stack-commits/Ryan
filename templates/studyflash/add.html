@@ -1,0 +1,71 @@
+{% comment %}
+  add.html — Enter Questions screen
+  Included by index.html
+  Displays the question entry form and the current question list.
+{% endcomment %}
+
+<div id="screen-enter" class="screen">
+
+  <div class="page-title">Enter Questions</div>
+  <div class="page-sub">// add a new flashcard to your study set</div>
+
+  <!-- ── QUESTION FORM ── -->
+  <div class="form-card">
+
+    <!-- Subject dropdown (pre-populated) -->
+    <div class="field">
+      <label for="form-subject">Subject</label>
+      <select id="form-subject">
+        <option value="maths">Maths</option>
+        <option value="english">English</option>
+        <option value="science">Science</option>
+      </select>
+    </div>
+
+    <!-- Question text -->
+    <div class="field">
+      <label for="form-question">Question</label>
+      <textarea
+        id="form-question"
+        placeholder="Enter your question here…"></textarea>
+    </div>
+
+    <!-- Correct answer -->
+    <div class="field">
+      <label for="form-answer">Correct Answer</label>
+      <input
+        type="text"
+        id="form-answer"
+        placeholder="The correct answer">
+    </div>
+
+    <!-- Wrong answer (decoy) -->
+    <div class="field">
+      <label for="form-wrong">Wrong Answer (decoy)</label>
+      <input
+        type="text"
+        id="form-wrong"
+        placeholder="A plausible but incorrect answer">
+    </div>
+
+    <button class="btn btn-primary" onclick="submitQuestion()">
+      Submit Question
+    </button>
+
+  </div>
+
+  <!-- ── CURRENT QUESTION LIST ── -->
+  <div class="page-title" style="font-size:22px; margin-bottom:6px;">
+    Current Questions
+  </div>
+  <div class="page-sub">// click edit or delete to manage</div>
+
+  <div class="q-list" id="question-list">
+    <!-- Populated dynamically by renderList() in main.js -->
+  </div>
+
+  <button class="btn btn-secondary" onclick="focusForm()">
+    + Add Another Question
+  </button>
+
+</div>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlash</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1814;
+    --paper: #f5f2eb;
+    --card: #fffef9;
+    --accent: #e85d24;
+    --accent2: #2d6a4f;
+    --muted: #8a877e;
+    --border: #d5d0c5;
+    --correct: #2d6a4f;
+    --wrong: #c0392b;
+    --shadow: 4px 4px 0px #1a1814;
+    --shadow-sm: 2px 2px 0px #1a1814;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(232,93,36,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(45,106,79,0.06) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+  }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+
+  .menu-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .menu-btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0px var(--ink); }
+  .menu-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0px var(--ink); }
+
+  /* SCREENS */
+  .screen { display: none; padding: 40px 32px; max-width: 860px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* MAIN MENU */
+  #screen-menu { text-align: center; padding-top: 60px; }
+  .menu-headline { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -2px; margin-bottom: 8px; }
+  .menu-sub { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 48px; letter-spacing: 1px; }
+  .menu-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 560px; margin: 0 auto; }
+  .menu-card {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 32px 24px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s, box-shadow 0.12s;
+    text-align: left;
+  }
+  .menu-card:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0px var(--ink); }
+  .menu-card:active { transform: translate(2px,2px); box-shadow: 2px 2px 0px var(--ink); }
+  .menu-card-icon { font-size: 32px; margin-bottom: 14px; }
+  .menu-card-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .menu-card-desc { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  /* FORM: ENTER QUESTIONS */
+  .page-title {
+    font-size: 32px; font-weight: 800; letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+  .page-sub {
+    font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted);
+    margin-bottom: 32px; letter-spacing: 1px;
+  }
+
+  .form-card {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
+  }
+  .field { margin-bottom: 18px; }
+  label {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+  select, input, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    transition: box-shadow 0.1s;
+  }
+  select:focus, input:focus, textarea:focus { box-shadow: 2px 2px 0 var(--accent); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0px var(--ink); }
+  .btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0px var(--ink); }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-secondary { background: var(--paper); color: var(--ink); }
+  .btn-danger { background: var(--wrong); color: white; border-color: var(--wrong); }
+  .btn-sm { padding: 6px 14px; font-size: 10px; }
+
+  /* QUESTION LIST */
+  .q-list { margin-bottom: 24px; }
+  .q-item {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .q-item-body { flex: 1; min-width: 0; }
+  .q-item-subject {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border: 1.5px solid var(--ink);
+    margin-bottom: 6px;
+  }
+  .q-item-subject.maths { background: #fff3cd; }
+  .q-item-subject.english { background: #cfe2ff; }
+  .q-item-subject.science { background: #d1f2eb; }
+  .q-text { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .q-ans { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); }
+  .q-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* QUIZ */
+  .quiz-setup-card {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .subject-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+  .subject-chip {
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+  }
+  .subject-chip:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+  .subject-chip.selected { background: var(--ink); color: var(--paper); }
+
+  .instructions-box {
+    border: 2px solid var(--ink);
+    background: #fff8f0;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+  .instructions-box strong { color: var(--ink); }
+
+  /* QUIZ PLAY */
+  #screen-quiz-play { text-align: center; }
+  .progress-bar-wrap { background: var(--border); height: 6px; border-radius: 0; margin-bottom: 32px; border: 1px solid var(--ink); }
+  .progress-bar-fill { background: var(--accent); height: 100%; transition: width 0.4s; }
+
+  .question-card {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 36px 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .subject-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1.5px solid var(--ink);
+    margin-bottom: 16px;
+    align-self: flex-start;
+  }
+  .subject-badge.maths { background: #fff3cd; }
+  .subject-badge.english { background: #cfe2ff; }
+  .subject-badge.science { background: #d1f2eb; }
+
+  .question-text {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+  }
+  .timer-strip {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 16px;
+    letter-spacing: 2px;
+    transition: opacity 0.3s;
+  }
+
+  .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .answer-btn {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 24px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 80px;
+    position: relative;
+  }
+  .answer-btn:hover:not(:disabled) { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+  .answer-btn:active:not(:disabled) { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+  .answer-btn:disabled { cursor: default; }
+  .answer-btn.correct { background: #d1f2eb; border-color: var(--correct); }
+  .answer-btn.wrong { background: #fde8e8; border-color: var(--wrong); }
+  .feedback-icon { font-size: 22px; }
+
+  /* Score screen */
+  .score-big { font-size: 80px; font-weight: 800; letter-spacing: -4px; line-height: 1; color: var(--accent); }
+  .score-label { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-top: 4px; margin-bottom: 32px; }
+  .score-card {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .score-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .score-row:last-child { border-bottom: none; }
+  .score-row-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+  .score-correct { color: var(--correct); font-weight: 700; }
+  .score-wrong { color: var(--wrong); font-weight: 700; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+
+  @media(max-width: 600px) {
+    .menu-cards { grid-template-columns: 1fr; }
+    .subject-grid { grid-template-columns: 1fr; }
+    .answers-grid { grid-template-columns: 1fr; }
+    .menu-headline { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Study<span>Flash</span></div>
+  <button class="menu-btn" onclick="showScreen('menu')">⌂ Main Menu</button>
+</header>
+
+<!-- MAIN MENU -->
+<div id="screen-menu" class="screen active">
+  <div class="menu-headline">Ready to<br>study?</div>
+  <div class="menu-sub">// flashcard quiz tool</div>
+  <div class="menu-cards">
+    <div class="menu-card" onclick="showScreen('enter')">
+      <div class="menu-card-icon">✏️</div>
+      <div class="menu-card-title">Enter Questions</div>
+      <div class="menu-card-desc">Add, edit and manage your study flashcards.</div>
+    </div>
+    <div class="menu-card" onclick="showScreen('quiz-setup')">
+      <div class="menu-card-icon">🎯</div>
+      <div class="menu-card-title">Answer Questions</div>
+      <div class="menu-card-desc">Quiz yourself and test your knowledge.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ENTER QUESTIONS -->
+<div id="screen-enter" class="screen">
+  <div class="page-title">Enter Questions</div>
+  <div class="page-sub">// add a new flashcard to your study set</div>
+
+  <div class="form-card">
+    <div class="field">
+      <label>Subject</label>
+      <select id="form-subject">
+        <option value="maths">Maths</option>
+        <option value="english">English</option>
+        <option value="science">Science</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Question</label>
+      <textarea id="form-question" placeholder="Enter your question here…"></textarea>
+    </div>
+    <div class="field">
+      <label>Correct Answer</label>
+      <input type="text" id="form-answer" placeholder="The correct answer">
+    </div>
+    <div class="field">
+      <label>Wrong Answer (decoy)</label>
+      <input type="text" id="form-wrong" placeholder="A plausible but incorrect answer">
+    </div>
+    <button class="btn btn-primary" onclick="submitQuestion()">Submit Question</button>
+  </div>
+
+  <div class="page-title" style="font-size:22px;margin-bottom:6px;">Current Questions</div>
+  <div class="page-sub">// click edit or delete to manage</div>
+
+  <div class="q-list" id="question-list"></div>
+  <button class="btn btn-secondary" onclick="focusForm()">+ Add Another Question</button>
+</div>
+
+<!-- QUIZ SETUP -->
+<div id="screen-quiz-setup" class="screen">
+  <div class="page-title">Choose a Subject</div>
+  <div class="page-sub">// select what you want to be quizzed on</div>
+
+  <div class="quiz-setup-card">
+    <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Select subject</div>
+    <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);">Choose a subject to quiz yourself on, or pick all subjects.</div>
+    <div class="subject-grid" id="subject-grid">
+      <div class="subject-chip" data-subject="all" onclick="selectSubject(this)">All Subjects</div>
+      <div class="subject-chip" data-subject="maths" onclick="selectSubject(this)">Maths</div>
+      <div class="subject-chip" data-subject="english" onclick="selectSubject(this)">English</div>
+      <div class="subject-chip" data-subject="science" onclick="selectSubject(this)">Science</div>
+    </div>
+  </div>
+
+  <div class="instructions-box">
+    <strong>How it works:</strong><br>
+    1. A question appears for <strong>3 seconds</strong> — read carefully.<br>
+    2. The question hides and <strong>two answers</strong> appear side by side.<br>
+    3. Pick the correct one. A ✓ or ✗ will tell you instantly.<br>
+    4. Questions are <strong>shuffled randomly</strong> each session.
+  </div>
+
+  <button class="btn btn-primary" id="start-quiz-btn" onclick="startQuiz()" style="display:none;">Start Quiz →</button>
+</div>
+
+<!-- QUIZ PLAY -->
+<div id="screen-quiz-play" class="screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:16px;text-align:left;" id="quiz-counter">Question 1 of 10</div>
+
+  <div class="question-card" id="question-card">
+    <div class="subject-badge maths" id="quiz-badge">Maths</div>
+    <div class="question-text" id="quiz-question">Loading…</div>
+    <div class="timer-strip" id="timer-display">3</div>
+  </div>
+
+  <div class="answers-grid" id="answers-grid" style="display:none;"></div>
+
+  <div id="feedback-msg" style="margin-top:20px;font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);min-height:20px;"></div>
+</div>
+
+<!-- QUIZ SCORE -->
+<div id="screen-score" class="screen" style="text-align:center;">
+  <div class="score-big" id="score-pct">0%</div>
+  <div class="score-label">// quiz complete</div>
+
+  <div class="score-card">
+    <div id="score-details"></div>
+  </div>
+
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-primary" onclick="showScreen('quiz-setup')">Try Again</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu')">Main Menu</button>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+let questions = JSON.parse(sessionStorage.getItem('sf_questions') || '[]');
+let editingId = null;
+let selectedSubject = null;
+let quizQueue = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizResults = [];
+let timerInterval = null;
+
+function saveQuestions() {
+  sessionStorage.setItem('sf_questions', JSON.stringify(questions));
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (id === 'enter') renderList();
+  if (id === 'quiz-setup') { selectedSubject = null; document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('selected')); document.getElementById('start-quiz-btn').style.display = 'none'; }
+}
+
+// ── ENTER QUESTIONS ─────────────────────────────────────────────
+function submitQuestion() {
+  const subject = document.getElementById('form-subject').value;
+  const question = document.getElementById('form-question').value.trim();
+  const answer = document.getElementById('form-answer').value.trim();
+  const wrong = document.getElementById('form-wrong').value.trim();
+
+  if (!question || !answer || !wrong) { alert('Please fill in all fields.'); return; }
+
+  if (editingId !== null) {
+    const idx = questions.findIndex(q => q.id === editingId);
+    if (idx > -1) questions[idx] = { id: editingId, subject, question, answer, wrong };
+    editingId = null;
+  } else {
+    questions.push({ id: Date.now(), subject, question, answer, wrong });
+  }
+
+  saveQuestions();
+  clearForm();
+  renderList();
+}
+
+function clearForm() {
+  document.getElementById('form-question').value = '';
+  document.getElementById('form-answer').value = '';
+  document.getElementById('form-wrong').value = '';
+  document.getElementById('form-subject').value = 'maths';
+  editingId = null;
+}
+
+function focusForm() {
+  clearForm();
+  document.getElementById('form-question').focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function editQuestion(id) {
+  const q = questions.find(x => x.id === id);
+  if (!q) return;
+  editingId = id;
+  document.getElementById('form-subject').value = q.subject;
+  document.getElementById('form-question').value = q.question;
+  document.getElementById('form-answer').value = q.answer;
+  document.getElementById('form-wrong').value = q.wrong;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('form-question').focus();
+}
+
+function deleteQuestion(id) {
+  if (!confirm('Delete this question?')) return;
+  questions = questions.filter(q => q.id !== id);
+  saveQuestions();
+  renderList();
+}
+
+function renderList() {
+  const el = document.getElementById('question-list');
+  if (questions.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div>No questions yet. Add one above!</div>';
+    return;
+  }
+  el.innerHTML = questions.map(q => `
+    <div class="q-item">
+      <div class="q-item-body">
+        <span class="q-item-subject ${q.subject}">${cap(q.subject)}</span>
+        <div class="q-text">${esc(q.question)}</div>
+        <div class="q-ans">✓ ${esc(q.answer)} &nbsp;&nbsp; ✗ ${esc(q.wrong)}</div>
+      </div>
+      <div class="q-actions">
+        <button class="btn btn-secondary btn-sm" onclick="editQuestion(${q.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── QUIZ SETUP ──────────────────────────────────────────────────
+function selectSubject(el) {
+  document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSubject = el.dataset.subject;
+  const btn = document.getElementById('start-quiz-btn');
+  const pool = getPool();
+  if (pool.length === 0) {
+    btn.style.display = 'none';
+    alert('No questions found for that subject. Add some first!');
+  } else {
+    btn.style.display = 'inline-block';
+    btn.textContent = `Start Quiz → (${pool.length} question${pool.length !== 1 ? 's' : ''})`;
+  }
+}
+
+function getPool() {
+  if (!selectedSubject || selectedSubject === 'all') return [...questions];
+  return questions.filter(q => q.subject === selectedSubject);
+}
+
+// ── QUIZ PLAY ───────────────────────────────────────────────────
+function startQuiz() {
+  const pool = getPool();
+  if (pool.length === 0) { alert('No questions to quiz on!'); return; }
+  quizQueue = shuffle([...pool]);
+  quizIndex = 0;
+  quizScore = 0;
+  quizResults = [];
+  showScreen('quiz-play');
+  showQuestion();
+}
+
+function showQuestion() {
+  if (quizIndex >= quizQueue.length) { showScore(); return; }
+  const q = quizQueue[quizIndex];
+  const total = quizQueue.length;
+
+  document.getElementById('progress-fill').style.width = (quizIndex / total * 100) + '%';
+  document.getElementById('quiz-counter').textContent = `Question ${quizIndex + 1} of ${total}`;
+  document.getElementById('quiz-badge').textContent = cap(q.subject);
+  document.getElementById('quiz-badge').className = `subject-badge ${q.subject}`;
+  document.getElementById('quiz-question').textContent = q.question;
+  document.getElementById('timer-display').style.opacity = '1';
+  document.getElementById('answers-grid').style.display = 'none';
+  document.getElementById('feedback-msg').textContent = '';
+
+  // 3-second countdown
+  let t = 3;
+  document.getElementById('timer-display').textContent = t;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    t--;
+    if (t <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timer-display').style.opacity = '0';
+      showAnswers(q);
+    } else {
+      document.getElementById('timer-display').textContent = t;
+    }
+  }, 1000);
+}
+
+function showAnswers(q) {
+  const answers = shuffle([{ text: q.answer, correct: true }, { text: q.wrong, correct: false }]);
+  const grid = document.getElementById('answers-grid');
+  grid.style.display = 'grid';
+  grid.innerHTML = answers.map((a, i) => `
+    <button class="answer-btn" onclick="pickAnswer(this, ${a.correct}, '${escQ(q.answer)}')" data-correct="${a.correct}">
+      ${esc(a.text)}
+    </button>
+  `).join('');
+}
+
+function pickAnswer(btn, isCorrect, correctAnswer) {
+  document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    btn.innerHTML += ' <span class="feedback-icon">✓</span>';
+    quizScore++;
+    document.getElementById('feedback-msg').textContent = 'Correct!';
+    document.getElementById('feedback-msg').style.color = 'var(--correct)';
+  } else {
+    btn.classList.add('wrong');
+    btn.innerHTML += ' <span class="feedback-icon">✗</span>';
+    // highlight correct
+    document.querySelectorAll('.answer-btn').forEach(b => {
+      if (b.dataset.correct === 'true') { b.classList.add('correct'); b.innerHTML += ' <span class="feedback-icon">✓</span>'; }
+    });
+    document.getElementById('feedback-msg').textContent = `Wrong! Correct: ${correctAnswer}`;
+    document.getElementById('feedback-msg').style.color = 'var(--wrong)';
+  }
+  quizResults.push({ q: quizQueue[quizIndex], correct: isCorrect });
+  quizIndex++;
+  setTimeout(showQuestion, 1600);
+}
+
+function showScore() {
+  const total = quizQueue.length;
+  const pct = Math.round(quizScore / total * 100);
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = '100%';
+
+  const details = quizResults.map(r => `
+    <div class="score-row">
+      <div>
+        <span class="q-item-subject ${r.q.subject}" style="font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;border:1.5px solid var(--ink);margin-right:8px;">${cap(r.q.subject)}</span>
+        <span style="font-size:13px;">${esc(r.q.question)}</span>
+      </div>
+      <span class="${r.correct ? 'score-correct' : 'score-wrong'}">${r.correct ? '✓' : '✗'}</span>
+    </div>
+  `).join('');
+  document.getElementById('score-details').innerHTML = details;
+  showScreen('score');
+}
+
+// ── UTILS ───────────────────────────────────────────────────────
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escQ(s) { return String(s).replace(/'/g,"\\'"); }
+
+// Init
+renderList();
+</script>
+</body>
+</html>

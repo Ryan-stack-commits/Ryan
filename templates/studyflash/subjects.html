@@ -1,0 +1,50 @@
+{% comment %}
+  subjects.html — Quiz Setup screen
+  Included by index.html
+  Lets the student pick a subject before starting the quiz.
+{% endcomment %}
+
+<div id="screen-quiz-setup" class="screen">
+
+  <div class="page-title">Choose a Subject</div>
+  <div class="page-sub">// select what you want to be quizzed on</div>
+
+  <!-- ── SUBJECT SELECTOR ── -->
+  <div class="quiz-setup-card">
+
+    <div style="font-weight:700; font-size:15px; margin-bottom:4px;">
+      Select subject
+    </div>
+    <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--muted);">
+      Choose a subject to quiz yourself on, or pick all subjects.
+    </div>
+
+    <!-- Subject chips — clicking one calls selectSubject() in main.js -->
+    <div class="subject-grid" id="subject-grid">
+      <div class="subject-chip" data-subject="all"     onclick="selectSubject(this)">All Subjects</div>
+      <div class="subject-chip" data-subject="maths"   onclick="selectSubject(this)">Maths</div>
+      <div class="subject-chip" data-subject="english" onclick="selectSubject(this)">English</div>
+      <div class="subject-chip" data-subject="science" onclick="selectSubject(this)">Science</div>
+    </div>
+
+  </div>
+
+  <!-- ── HOW IT WORKS ── -->
+  <div class="instructions-box">
+    <strong>How it works:</strong><br>
+    1. A question appears for <strong>3 seconds</strong> — read carefully.<br>
+    2. The question hides and <strong>two answers</strong> appear side by side.<br>
+    3. Pick the correct one — a ✓ or ✗ will tell you instantly.<br>
+    4. Questions are <strong>shuffled randomly</strong> each session.
+  </div>
+
+  <!-- Start button — shown by selectSubject() once a subject with questions is chosen -->
+  <button
+    class="btn btn-primary"
+    id="start-quiz-btn"
+    onclick="startQuiz()"
+    style="display:none;">
+    Start Quiz →
+  </button>
+
+</div>

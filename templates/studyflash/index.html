@@ -1,0 +1,45 @@
+{% extends "studyflash/layout.html" %}
+
+{% block content %}
+
+<!-- ── MAIN MENU SCREEN ── -->
+<div id="screen-menu" class="screen active">
+  <div class="menu-headline">Ready to<br>study?</div>
+  <div class="menu-sub">// flashcard quiz tool</div>
+
+  <div class="menu-cards">
+
+    <!-- Option 1: Enter Questions -->
+    <div class="menu-card" onclick="showScreen('enter')">
+      <div class="menu-card-icon">✏️</div>
+      <div class="menu-card-title">Enter Questions</div>
+      <div class="menu-card-desc">
+        Add, edit and manage your study flashcards for Maths, English and Science.
+      </div>
+    </div>
+
+    <!-- Option 2: Answer Questions -->
+    <div class="menu-card" onclick="showScreen('quiz-setup')">
+      <div class="menu-card-icon">🎯</div>
+      <div class="menu-card-title">Answer Questions</div>
+      <div class="menu-card-desc">
+        Quiz yourself and test your knowledge with timed flashcards.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── ENTER QUESTIONS SCREEN ── -->
+{% include "studyflash/add.html" %}
+
+<!-- ── QUIZ SETUP SCREEN ── -->
+{% include "studyflash/subjects.html" %}
+
+<!-- ── QUIZ PLAY SCREEN ── -->
+{% include "studyflash/quiz.html" %}
+
+<!-- ── SCORE SCREEN ── -->
+{% include "studyflash/score.html" %}
+
+{% endblock %}
